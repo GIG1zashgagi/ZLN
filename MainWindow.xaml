@@ -1,0 +1,149 @@
+﻿<Window x:Class="ZLN.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Калькулятор ЗЛП (Симплекс-метод) | ПМ.11" Height="780" Width="1100"
+        MinHeight="600" MinWidth="900"
+        WindowStartupLocation="CenterScreen" Background="#F1F3F9"
+        FontFamily="Segoe UI" FontSize="13">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="TextDark" Color="#1F2937"/>
+        <SolidColorBrush x:Key="TextMuted" Color="#6B7280"/>
+
+        <!-- Карточка -->
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="14"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="14" ShadowDepth="1" Opacity="0.10" Color="#111827"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Кнопка -->
+        <Style x:Key="Btn" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Заголовки таблицы -->
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#EEF2FF"/>
+            <Setter Property="Foreground" Value="#3730A3"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+            <Setter Property="BorderBrush" Value="#E0E7FF"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Шапка -->
+        <Border Grid.Row="0" Padding="24,14">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#0F766E" Offset="0"/>
+                    <GradientStop Color="#2563EB" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <StackPanel>
+                <TextBlock Text=" Калькулятор ЗЛП" FontSize="22" FontWeight="Bold" Foreground="White"/>
+                <TextBlock Text="Симплекс-метод (М-метод) с пошаговыми симплекс-таблицами"
+                           Foreground="#DBEAFE" Margin="0,2,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="20,16,20,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="2*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="3*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Панель управления -->
+            <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,12" Padding="14,14,14,6">
+                <WrapPanel VerticalAlignment="Center">
+                    <Button Content=" Переменная" Style="{StaticResource Btn}" Background="#10B981" Click="AddVariable_Click"/>
+                    <Button Content=" Переменная" Style="{StaticResource Btn}" Background="#F59E0B" Click="RemoveVariable_Click"/>
+                    <Button Content=" Ограничение" Style="{StaticResource Btn}" Background="#10B981" Click="AddConstraint_Click"/>
+                    <Button Content=" Ограничение" Style="{StaticResource Btn}" Background="#F59E0B" Click="RemoveConstraint_Click"/>
+                    <Button Content=" Очистить всё" Style="{StaticResource Btn}" Background="#EF4444" Click="ClearAll_Click" Margin="0,0,24,8"/>
+
+                    <Border Background="#F3F4F6" CornerRadius="8" Padding="12,6" Margin="0,0,16,8">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Цель:" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,12,0"/>
+                            <RadioButton x:Name="RadioMax" Content="Максимум (Max)" IsChecked="True"
+                                         GroupName="OptType" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                            <RadioButton x:Name="RadioMin" Content="Минимум (Min)"
+                                         GroupName="OptType" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Button Content=" Решить (Симплекс)" Style="{StaticResource Btn}" Background="#2563EB"
+                            FontSize="14" Padding="20,9" Click="Solve_Click"/>
+                    <Button Content=" Выгрузить в Excel" Style="{StaticResource Btn}" Background="#0F766E"
+                            FontSize="14" Padding="20,9" Click="ExportToExcel_Click"/>
+                </WrapPanel>
+            </Border>
+
+            <!-- Таблица ввода данных -->
+            <Border Grid.Row="1" Style="{StaticResource Card}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text=" Ввод данных (матрица ограничений и целевая функция)"
+                               FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextDark}" Margin="0,0,0,8"/>
+                    <DataGrid x:Name="InputGrid" AutoGenerateColumns="False" IsReadOnly="False"
+                              CanUserAddRows="False" HeadersVisibility="Column"
+                              GridLinesVisibility="All" HorizontalGridLinesBrush="#E5E7EB"
+                              VerticalGridLinesBrush="#E5E7EB" BorderBrush="#E5E7EB"
+                              Background="White" RowBackground="White" AlternatingRowBackground="#F9FAFB"
+                              RowHeight="30"/>
+                </DockPanel>
+            </Border>
+
+            <GridSplitter Grid.Row="2" Height="6" HorizontalAlignment="Stretch" Background="Transparent" Margin="0,2"/>
+
+            <!-- Панель вывода результатов -->
+            <Border Grid.Row="3" Style="{StaticResource Card}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text=" Результат решения и пошаговые симплекс-таблицы"
+                               FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextDark}" Margin="0,0,0,8"/>
+                    <TextBox x:Name="OutputText" IsReadOnly="True"
+                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                             FontFamily="Consolas" FontSize="12" TextWrapping="NoWrap"
+                             Background="#111827" Foreground="#E5E7EB" BorderThickness="0" Padding="12"/>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>   
